@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arabic word by word</title>
+<meta name="claude:search" content="A friendly Arabic learning tool that starts with the alphabet (letters, their shapes, vowel marks and joining, with quizzes) and then teaches one word at a time, with Arabic script, pronunciation in English and Telugu letters, English and Telugu meanings, a memory trick and a play-sound button. It has flashcards that repeat the words you miss, a multiple-choice quiz, a word-by-word reader for Surah Al-Fatiha and Al-Ikhlas, and a searchable word list. Like a vocabulary flashcard app or interlinear Quran reader.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Telugu:wght@400;600&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1d20);--ink:light-dark(#10292c,#e6f0ef);--mute:light-dark(#51686a,#9db4b2);
+--teal:light-dark(#0d4f57,#0f5f68);--sand:light-dark(#f3e6cb,#16353a);--line:light-dark(#dfe7e6,#21444a);
+--acc:#f2613f;--ok:light-dark(#0f7a52,#4fd19a);--card:light-dark(#ffffff,#0f2a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.ar{font-family:Amiri,"Noto Naskh Arabic",serif;direction:rtl}
+.te{font-family:"Noto Sans Telugu",Outfit,sans-serif}
+header{background:var(--teal);color:#fff;padding:28px 16px 0}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800}
+h1 .ar{font-size:.8em;opacity:.85;margin-inline-start:10px;font-weight:400}
+header p{margin:0 0 18px;max-width:62ch;opacity:.9}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#fff;border:0;padding:12px 16px;font:600 16px Outfit,sans-serif;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:16px;max-width:1040px;margin:0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px Outfit,sans-serif;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.small{font-size:14px;color:var(--mute)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1040px;margin:0 auto;padding:0 16px 48px}
+.stage{background:var(--sand);border-radius:24px;padding:clamp(18px,4vw,40px);display:grid;gap:18px;justify-items:center;text-align:center}
+.word{font-size:clamp(64px,14vw,120px);line-height:1.3;margin:0}
+.meta{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{border:0;border-radius:14px;padding:12px 22px;font:600 16px Outfit,sans-serif;cursor:pointer;min-height:48px;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.ok{background:var(--ok);color:light-dark(#fff,#062016)}
+.say{display:inline-flex;align-items:center;gap:8px}
+.ans{display:grid;gap:10px;width:100%;max-width:560px}
+.ans .tr{font-size:22px;font-weight:600}
+.ans .tp{font-size:20px}
+.mean{background:var(--card);border-radius:16px;padding:14px 18px;display:grid;gap:4px;text-align:start}
+.mean b{font-size:13px;color:var(--mute);font-weight:600}
+.mean span{font-size:20px}
+.hook{border-inline-start:4px solid var(--acc);text-align:start;padding:8px 14px;background:var(--card);border-radius:0 12px 12px 0}
+.dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:560px}
+.dots i{width:10px;height:10px;border-radius:3px;background:var(--line)}
+.dots i.b1{background:#f2b8a8}.dots i.b2{background:#f5c96b}.dots i.b3{background:#8fd3b6}.dots i.b4{background:var(--ok)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;width:100%;max-width:640px}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px;font:600 17px Outfit,"Noto Sans Telugu",sans-serif;cursor:pointer;min-height:56px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.opt.wrong{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,var(--card))}
+.ayah{border-bottom:1px solid var(--line);padding:22px 0}
+.words{display:flex;flex-wrap:wrap;gap:8px;direction:rtl}
+.w{background:var(--sand);border:0;border-radius:14px;padding:10px 12px;cursor:pointer;display:grid;gap:2px;text-align:center;color:var(--ink);min-width:88px;font-family:Outfit,sans-serif}
+.w .ar{font-size:30px;line-height:1.5}
+.w small{direction:ltr;font-size:13px;color:var(--mute)}
+.w em{direction:ltr;font-style:normal;font-size:14px;font-weight:600}
+.w .te{direction:ltr;font-size:14px}
+.full{margin-top:12px;display:grid;gap:2px}
+.full .te{font-size:16px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-size:14px;font-weight:600;margin-inline-end:8px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.ar{font-size:28px;text-align:right}
+input[type=search]{width:100%;max-width:420px;font:16px Outfit,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:28px}
+.how div{border-top:3px solid var(--teal);padding-top:10px}
+.how h3{margin:0 0 4px;font-size:17px}
+.how p{margin:0;color:var(--mute);font-size:15px}
+.play{background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer;font-size:18px}
+.big{font-size:clamp(110px,24vw,170px);line-height:1.2;margin:0}
+.forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:520px}
+.forms div{background:var(--card);border-radius:12px;padding:6px 4px;display:grid}
+.forms .ar{font-size:44px;line-height:1.5}
+.forms small{font-size:13px;color:var(--mute)}
+.fam{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.fam .ls{display:flex;gap:6px;direction:rtl}
+.lb{width:56px;height:60px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:34px Amiri,serif;cursor:pointer;position:relative}
+.lb[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.lb i{position:absolute;inset-inline-end:4px;top:4px;width:7px;height:7px;border-radius:2px}
+.fam p{margin:0;font-size:15px;color:var(--mute)}
+.sub{display:flex;gap:6px;overflow-x:auto;padding-bottom:12px;margin-bottom:6px}
+.sub .chip{flex:none}
+.lead{font-size:17px;max-width:68ch;margin:6px 0 16px}
+td .ar,td.ar{font-family:Amiri,serif}
+.split{font-size:36px;letter-spacing:.3em;direction:rtl;font-family:Amiri,serif;color:var(--mute)}
+.jcard{display:grid;gap:6px;justify-items:center;background:var(--sand);border-radius:18px;padding:16px;text-align:center}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:12px}
+.rules{display:grid;gap:8px;margin:0;padding-inline-start:20px;max-width:70ch}
+@media (max-width:600px){.fam{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.stage{transition:background .2s}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-family:Outfit,sans-serif;font-size:13px;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Arabic, word by word <span class="ar">كَلِمَة كَلِمَة</span></h1>
+<p>One word at a time: hear it, read it, see what it means in English and Telugu, and get a trick to remember it.</p>
+<nav id="modes" role="tablist">
+<button data-m="alpha" role="tab">Alphabet (start here)</button>
+<button data-m="learn" role="tab">Flashcards</button>
+<button data-m="quiz" role="tab">Quiz</button>
+<button data-m="read" role="tab">Read a surah</button>
+<button data-m="list" role="tab">All words</button>
+</nav>
+</div></header>
+<div class="bar">
+<div class="chips" id="decks" aria-label="Word set"></div>
+<div class="chips" id="langs" aria-label="Meaning language">
+<button class="chip" data-l="both">English + Telugu</button>
+<button class="chip" data-l="en">English</button>
+<button class="chip" data-l="te">తెలుగు</button>
+</div>
+</div>
+<main id="view"></main>
+<main>
+<div class="how">
+<div><h3>Letters first</h3><p>Learn the 28 letters in look-alike families, then the vowel marks (like Telugu గుణింతాలు), then how letters join.</p></div>
+<div><h3>Start with what you know</h3><p>Many Telugu words came from Arabic, like కలం, హక్కు and జవాబు. That set is the easiest door in.</p></div>
+<div><h3>Say it out loud</h3><p>Press the speaker, then repeat. The Telugu-letter pronunciation helps you read the sound without guessing.</p></div>
+<div><h3>A few words a day</h3><p>Words you miss come back sooner; words you know come back later. Ten minutes daily beats one long session.</p></div>
+<div><h3>Spot the roots</h3><p>Arabic builds words from 3-letter roots. Once you know ع-ب-د (worship, servant), Abdullah and naʿbudu both make sense.</p></div>
+</div>
+</main>
+
+<script>
+{
+// word: [arabic, transliteration, Telugu-letter pronunciation, English, Telugu meaning, memory hook]
+const DECKS={
+known:{name:"Telugu words from Arabic",words:[
+["قَلَم","qalam","ఖలమ్","pen","కలం","Telugu కలం is this exact word. Also in the Quran: Surah al-Qalam."],
+["حَقّ","ḥaqq","హఖ్ఖ్","truth, right","సత్యం, హక్కు","Telugu హక్కు (right) comes from ḥaqq. In Arabic it also means truth."],
+["خَبَر","khabar","ఖబర్","news","వార్త (కబురు)","Telugu కబురు = khabar. 'Em kaburu?' is literally asking for news."],
+["جَوَاب","jawāb","జవాబ్","answer","జవాబు","Same word in Telugu: జవాబు."],
+["وَكِيل","wakīl","వకీల్","representative, trustee","వకీలు (ప్రతినిధి)","A lawyer represents you, so Telugu వకీలు. Allah is called al-Wakīl, the one we trust."],
+["دُكَّان","dukkān","దుక్కాన్","shop","దుకాణం","Telugu దుకాణం = dukkān."],
+["كُرْسِيّ","kursī","కుర్సీ","chair, seat","కుర్చీ","కుర్చీ. Ayat al-Kursi is 'the verse of the Throne (seat)'."],
+["تَارِيخ","tārīkh","తారీఖ్","date, history","తారీఖు, చరిత్ర","Telugu తారీఖు (date) is this word."],
+["إِنْعَام","inʿām","ఇన్ఆమ్","gift, favour","ఇనాం (బహుమానం)","ఇనాం. Same root as anʿamta in Al-Fatiha: 'You blessed'."],
+["خَرْج","kharj","ఖర్జ్","expense, outgoing","ఖర్చు","ఖర్చు comes from kharj, 'going out' (money going out)."],
+["حِسَاب","ḥisāb","హిసాబ్","account, reckoning","లెక్క (హిసాబు)","Yawm al-Ḥisāb = Day of Reckoning, the day accounts are settled."],
+["نَقْل","naql","నఖ్ల్","copy, carrying over","నకలు","Telugu నకలు (copy) = naql."],
+["خِزَانَة","khizāna","ఖిజానా","treasury, store","ఖజానా","ఖజానా = the treasury."],
+["فَقِير","faqīr","ఫఖీర్","poor, in need","పేదవాడు (ఫకీరు)","ఫకీరు. In the Quran, al-fuqarāʾ = the poor."],
+["مَال","māl","మాల్","wealth, property","సంపద (మాలు)","Telugu 'మాలు' (goods) is this word."],
+["عَدَالَة","ʿadāla","అదాలా","justice","న్యాయం","Court in Telugu/Urdu is అదాలతు, the place of ʿadāla. Root ʿ-d-l = fair."],
+["حَلْوَى","ḥalwā","హల్వా","sweet","తీపి వంటకం (హల్వా)","Yes, హల్వా came from Arabic."],
+["دُنْيَا","dunyā","దున్యా","this world, worldly life","ఈ లోకం (దునియా)","దునియా. In Arabic it literally means 'the nearer (life)'."]
+]},
+daily:{name:"Everyday Arabic",words:[
+["السَّلَامُ عَلَيْكُمْ","as-salāmu ʿalaykum","అస్సలాము అలైకుమ్","peace be upon you","మీకు శాంతి కలుగుగాక","salām = peace. ʿalay-kum = upon-you."],
+["وَعَلَيْكُمُ السَّلَامُ","wa ʿalaykumu s-salām","వ అలైకుముస్సలామ్","and upon you be peace","మీకు కూడా శాంతి కలుగుగాక","wa = and. Same words, turned around."],
+["نَعَمْ","naʿam","నఅమ్","yes","అవును","Sounds like 'numm', a nod: yes."],
+["لَا","lā","లా","no, not","కాదు, లేదు","Short and firm: lā. Also in lā ilāha illallāh, 'no god but Allah'."],
+["شُكْرًا","shukran","షుక్రన్","thank you","ధన్యవాదాలు","Urdu 'shukriya' and 'shukr' (gratitude) come from it."],
+["مَعَ السَّلَامَةِ","maʿa s-salāma","మఅస్సలామ","goodbye (go with safety)","వెళ్ళిరండి, క్షేమంగా","maʿa = with, salāma = safety."],
+["صَبَاحُ الْخَيْرِ","ṣabāḥu l-khayr","సబాహుల్ ఖైర్","good morning","శుభోదయం","ṣabāḥ = morning, khayr = good (as in 'khairiyat')."],
+["كَيْفَ حَالُكَ","kayfa ḥāluk","కైఫ హాలుక్","how are you?","మీరు ఎలా ఉన్నారు?","ḥāl = condition. Urdu 'haal chaal' = how things are."],
+["مَا اسْمُكَ","mā smuk","మస్ముక్","what is your name?","మీ పేరు ఏమిటి?","ism = name (bismi-llāh = in the name of Allah). -ka = your."],
+["اِسْمِي","ismī","ఇస్మీ","my name (is)","నా పేరు","ism + ī = my name. '-ī' at the end means 'my'."],
+["أَنَا","anā","అనా","I","నేను","anā sounds like నా (my). Easy link: anā = I."],
+["أَنْتَ","anta","అంత","you (to a man)","నువ్వు / మీరు","an-ta: the 't' points at you. To a woman: anti."],
+["هُوَ","huwa","హువ","he","అతను / ఆయన","Also in Surah Al-Ikhlas: qul huwa llāhu aḥad."],
+["هِيَ","hiya","హియ","she","ఆమె","huwa = he, hiya = she."],
+["نَحْنُ","naḥnu","నహ్ను","we","మేము","Verbs that start with na- mean 'we' (naʿbudu = we worship)."],
+["أُمّ","umm","ఉమ్మ్","mother","తల్లి (అమ్మ)","umm sounds just like అమ్మ."],
+["أَب","ab","అబ్","father","తండ్రి (అబ్బా)","ab, abū. Close to అబ్బా."],
+["أَخ","akh","అఖ్","brother","సోదరుడు (అన్న / తమ్ముడు)","Ukhuwwa = brotherhood."],
+["أُخْت","ukht","ఉఖ్త్","sister","సోదరి (అక్క / చెల్లి)","Add 't' to akh and you get sister."],
+["وَلَد","walad","వలద్","boy, child","అబ్బాయి, బిడ్డ","wālid = father, wālida = mother. Same root w-l-d (birth)."],
+["بِنْت","bint","బింత్","girl, daughter","అమ్మాయి, కూతురు","Names like 'bint Ahmad' = daughter of Ahmad."],
+["بَيْت","bayt","బైత్","house","ఇల్లు","Bayt Allāh = House of Allah (the Kaaba)."],
+["بَاب","bāb","బాబ్","door, gate","తలుపు, ద్వారం","'Bab' as in Bab al-Salam, gate of peace."],
+["مَاء","māʾ","మా","water","నీళ్ళు","Just 'maa'. Clear like water."],
+["خُبْز","khubz","ఖుబ్జ్","bread","రొట్టె","Khubz: Arab flatbread, like a రొట్టె."],
+["كِتَاب","kitāb","కితాబ్","book","పుస్తకం","Urdu kitāb. Root k-t-b = write: kātib (writer), maktab (office)."],
+["يَوْم","yawm","యౌమ్","day","రోజు","Yawm al-Jumuʿa = Friday (day of gathering)."],
+["لَيْل","layl","లైల్","night","రాత్రి","Laylat al-Qadr = the Night of Power. Name Laila = night."],
+["شَمْس","shams","షమ్స్","sun","సూర్యుడు","Surah ash-Shams. Name Shamsuddin = sun of the faith."],
+["قَمَر","qamar","ఖమర్","moon","చంద్రుడు","Name Qamar = moon. Surah al-Qamar."],
+["كَبِير","kabīr","కబీర్","big, great","పెద్ద","Allāhu akbar = Allah is the greatest (same root)."],
+["صَغِير","ṣaghīr","సగీర్","small","చిన్న","Opposite of kabīr."],
+["جَمِيل","jamīl","జమీల్","beautiful","అందమైన","Name Jameel / Jamila = beautiful."],
+["قَلْب","qalb","ఖల్బ్","heart","హృదయం","Urdu/Hindi songs say 'qalb'. Root means 'to turn': the heart turns."],
+["عِلْم","ʿilm","ఇల్మ్","knowledge","జ్ఞానం","ʿālim = scholar, ʿalīm = All-Knowing. Same root ʿ-l-m."]
+]},
+fatiha:{name:"Al-Fatiha",surah:"fatiha"},
+ikhlas:{name:"Al-Ikhlas",surah:"ikhlas"},
+quran:{name:"Common Quran words",words:[
+["مِنْ","min","మిన్","from, of","నుండి","One of the most common words in the Quran."],
+["فِي","fī","ఫీ","in","లో","fī sabīli llāh = in the way of Allah."],
+["عَلَى","ʿalā","అలా","on, upon","పైన","ʿalay-kum = upon you (as in as-salāmu ʿalaykum)."],
+["إِلَى","ilā","ఇలా","to, towards","వైపు, కి","innā ilayhi rājiʿūn = to Him we return."],
+["قَالَ","qāla","ఖాల","he said","అతను అన్నాడు","Its command form is qul, 'Say!' (Surah Al-Ikhlas)."],
+["كَانَ","kāna","కాన","he was","ఉండెను","yakun (Al-Ikhlas) comes from this verb: to be."],
+["اللَّه","Allāh","అల్లాహ్","Allah, God","అల్లాహ్ (దేవుడు)","al + ilāh = the God."],
+["رَبّ","rabb","రబ్బ్","Lord","ప్రభువు","Rabb is the one who raises and takes care, step by step."],
+["النَّاس","an-nās","అన్నాస్","people, mankind","మానవులు, ప్రజలు","Last surah of the Quran: an-Nās."],
+["الْأَرْض","al-arḍ","అల్-అర్ద్","the earth","భూమి","samāwāt wa arḍ = heavens and earth, said together often."],
+["السَّمَاء","as-samāʾ","అస్సమా","the sky","ఆకాశం","Plural samāwāt = heavens."],
+["الَّذِي","alladhī","అల్లజీ","the one who, which","ఎవరైతే, ఏదైతే","Plural alladhīna (Al-Fatiha): those who."],
+["آمَنُوا","āmanū","ఆమనూ","they believed","వారు విశ్వసించారు","īmān = faith, amn = safety. Belief brings peace of mind."],
+["عَمِلُوا","ʿamilū","అమిలూ","they did","వారు చేశారు","ʿamal = deed (Urdu 'amal')."],
+["الصَّالِحَات","aṣ-ṣāliḥāt","అస్సాలిహాత్","good deeds","సత్కార్యాలు","Name Salih = righteous. āmanū wa ʿamilū ṣ-ṣāliḥāt: believed and did good deeds."],
+["كُلّ","kull","కుల్ల్","all, every","అన్నీ, ప్రతి","Urdu 'kul' = total."],
+["شَيْء","shayʾ","షైఅ్","thing","వస్తువు, విషయం","ʿalā kulli shayʾin qadīr = has power over every thing."],
+["عَلِيم","ʿalīm","అలీమ్","All-Knowing","సర్వజ్ఞుడు","Same root as ʿilm (knowledge)."],
+["رَسُول","rasūl","రసూల్","messenger","ప్రవక్త, సందేశహరుడు","risāla = message. Rasūlullāh = Messenger of Allah."],
+["جَنَّة","janna","జన్నహ్","garden, paradise","స్వర్గం (తోట)","Root j-n-n = hidden: a garden so thick that the ground is hidden."],
+["نَار","nār","నార్","fire","అగ్ని","nūr = light, nār = fire. Different words!"],
+["خَيْر","khayr","ఖైర్","good, better","మంచి","'Khairiyat?' = are things good?"],
+["صَلَاة","ṣalāh","సలాహ్","prayer","నమాజ్, ప్రార్థన","Root ṣ-l-w = connection: prayer connects you to Allah."],
+["قُلُوب","qulūb","ఖులూబ్","hearts","హృదయాలు","Plural of qalb."]
+]}
+};
+// surahs: ayah = list of words, plus full meaning
+const SURAH={
+fatiha:{title:"Surah Al-Fatiha (The Opening)",ayahs:[
+{w:[["بِسْمِ","bismi","బిస్మి","in the name (of)","పేరుతో","ism = name. Said before starting anything: Bismillah."],
+["اللَّهِ","Allāhi","అల్లాహి","Allah","అల్లాహ్","al + ilāh = the God."],
+["الرَّحْمَٰنِ","ar-Raḥmāni","అర్రహ్మాని","the Most Gracious","అనంత కరుణామయుడు","Root r-ḥ-m = mercy. raḥim = womb: mercy like a mother's, and far more."],
+["الرَّحِيمِ","ar-Raḥīmi","అర్రహీమి","the Most Merciful","అపార దయాళువు","Same root. Raḥmān = vast mercy for all; Raḥīm = mercy that keeps coming."]],
+en:"In the name of Allah, the Most Gracious, the Most Merciful.",te:"అనంత కరుణామయుడు, అపార దయాళువు అయిన అల్లాహ్ పేరుతో."},
+{w:[["الْحَمْدُ","al-ḥamdu","అల్-హమ్దు","all praise","సర్వ స్తోత్రాలు","Root ḥ-m-d = praise. Muhammad = the praised one, Ahmad = most praised."],
+["لِلَّهِ","lillāhi","లిల్లాహి","(is) for Allah","అల్లాహ్ కే","li = for. li + Allāh = lillāh."],
+["رَبِّ","rabbi","రబ్బి","Lord","ప్రభువు","Rabb: the one who raises and cares for you."],
+["الْعَالَمِينَ","al-ʿālamīna","అల్-ఆలమీన","of the worlds","సర్వలోకాల","ʿālam = world (Urdu 'aalam'). -īn makes it plural."]],
+en:"All praise is for Allah, Lord of all the worlds.",te:"సర్వ స్తోత్రాలు సర్వలోకాల ప్రభువైన అల్లాహ్ కే."},
+{w:[["الرَّحْمَٰنِ","ar-Raḥmāni","అర్రహ్మాని","the Most Gracious","అనంత కరుణామయుడు","Root r-ḥ-m = mercy. raḥim = womb: mercy like a mother's, and far more."],
+["الرَّحِيمِ","ar-Raḥīmi","అర్రహీమి","the Most Merciful","అపార దయాళువు","Same root. Raḥmān = vast mercy for all; Raḥīm = mercy that keeps coming."]],
+en:"The Most Gracious, the Most Merciful.",te:"అనంత కరుణామయుడు, అపార దయాళువు."},
+{w:[["مَالِكِ","māliki","మాలికి","Master, Owner","యజమాని","Name Malik = owner, king. Telugu మాలిక్ (owner) too."],
+["يَوْمِ","yawmi","యౌమి","(of the) Day","దినం","yawm = day."],
+["الدِّينِ","ad-dīni","అద్దీని","Judgement, recompense","తీర్పు (ప్రతిఫలం)","dīn = way of life, and also recompense: the day each gets what is due."]],
+en:"Master of the Day of Judgement.",te:"తీర్పు దినానికి యజమాని."},
+{w:[["إِيَّاكَ","iyyāka","ఇయ్యాక","You alone","నిన్నే","-ka at the end = you. iyyā-ka puts 'You' first, so: only You."],
+["نَعْبُدُ","naʿbudu","నఅబుదు","we worship","మేము ఆరాధిస్తాము","ʿabd = servant. Abdullah = servant of Allah. na- at the start = we."],
+["وَإِيَّاكَ","wa-iyyāka","వ ఇయ్యాక","and You alone","మరియు నిన్నే","wa = and."],
+["نَسْتَعِينُ","nastaʿīnu","నస్తయీను","we ask for help","మేము సహాయం అర్థిస్తాము","ʿawn = help. Again na- = we."]],
+en:"You alone we worship, and You alone we ask for help.",te:"మేము నిన్నే ఆరాధిస్తాము, నిన్నే సహాయం అర్థిస్తాము."},
+{w:[["اهْدِنَا","ihdinā","ఇహ్దినా","guide us","మాకు మార్గం చూపు","hidāya = guidance. -nā at the end = us."],
+["الصِّرَاطَ","aṣ-ṣirāṭa","అస్సిరాత","the path","మార్గం","Think 'street': ṣirāṭ is a wide, clear road."],
+["الْمُسْتَقِيمَ","al-mustaqīma","అల్-ముస్తఖీమ","the straight","రుజువైన (సరళమైన)","Root q-w-m = stand upright, like qiyām (standing in prayer)."]],
+en:"Guide us to the straight path.",te:"మాకు రుజుమార్గాన్ని చూపించు."},
+{w:[["صِرَاطَ","ṣirāṭa","సిరాత","the path (of)","మార్గం","Same word as before, now 'the path of...'."],
+["الَّذِينَ","alladhīna","అల్లజీన","those who","ఎవరైతే (వారి)","Plural of alladhī (the one who)."],
+["أَنْعَمْتَ","anʿamta","అన్అమ్త","You blessed","నీవు అనుగ్రహించావో","niʿma = blessing. Telugu ఇనాం comes from this root! -ta = you did."],
+["عَلَيْهِمْ","ʿalayhim","అలైహిమ్","upon them","వారిపై","ʿalā (on) + him (them)."],
+["غَيْرِ","ghayri","గైరి","not (of)","కాని వారు","Urdu 'ghair' = other, not one's own."],
+["الْمَغْضُوبِ","al-maghḍūbi","అల్-మగ్దూబి","those who earned anger","ఆగ్రహానికి గురైన","ghaḍab = anger."],
+["عَلَيْهِمْ","ʿalayhim","అలైహిమ్","upon them","వారిపై","ʿalā (on) + him (them)."],
+["وَلَا","wa-lā","వలా","and not","మరియు కాదు","wa = and, lā = no."],
+["الضَّالِّينَ","aḍ-ḍāllīna","అద్దాల్లీన్","those who went astray","మార్గభ్రష్టులు","ḍalāl = losing the way."]],
+en:"The path of those You have blessed, not of those who earned anger, nor of those who went astray.",te:"నీవు అనుగ్రహించిన వారి మార్గం; ఆగ్రహానికి గురైన వారిది కాదు, మార్గం తప్పిన వారిది కాదు."}
+]},
+ikhlas:{title:"Surah Al-Ikhlas (Sincerity)",ayahs:[
+{w:[["قُلْ","qul","ఖుల్","say","చెప్పు","A command: 'Say!' Four short surahs start with qul."],
+["هُوَ","huwa","హువ","He","ఆయన","huwa = he."],
+["اللَّهُ","Allāhu","అల్లాహు","Allah","అల్లాహ్","Same word; the ending changes with grammar (-u, -i, -a)."],
+["أَحَدٌ","aḥad","అహద్","One, unique","ఏకైకుడు","Sunday = yawm al-aḥad, 'day one'."]],
+en:"Say: He is Allah, the One.",te:"చెప్పు: ఆయనే అల్లాహ్, ఏకైకుడు."},
+{w:[["اللَّهُ","Allāhu","అల్లాహు","Allah","అల్లాహ్","Same word; the ending changes with grammar (-u, -i, -a)."],
+["الصَّمَدُ","aṣ-Ṣamad","అస్సమద్","the Eternal Refuge","నిరపేక్షాపరుడు (అందరూ ఆధారపడేవాడు)","He needs no one; everyone turns to Him. Name Abdus-Samad."]],
+en:"Allah, the Eternal Refuge.",te:"అల్లాహ్ నిరపేక్షాపరుడు; అందరూ ఆయనపైనే ఆధారపడతారు."},
+{w:[["لَمْ","lam","లమ్","did not","లేదు","lam + verb = did not."],
+["يَلِدْ","yalid","యలిద్","beget (have a child)","సంతానం కనడం","Root w-l-d: walad = child, wālid = father."],
+["وَلَمْ","wa-lam","వలమ్","and did not","మరియు లేదు","wa = and, lam = did not."],
+["يُولَدْ","yūlad","యూలద్","be born","జన్మించడం","Same root. Mawlid = birthday."]],
+en:"He neither begets, nor was He born.",te:"ఆయనకు సంతానం లేదు, ఆయన ఎవరికీ జన్మించలేదు."},
+{w:[["وَلَمْ","wa-lam","వలమ్","and did not","మరియు లేదు","wa = and, lam = did not."],
+["يَكُنْ","yakun","యకున్","be, there is","ఉండడం","From kāna (to be)."],
+["لَهُ","lahu","లహూ","to Him","ఆయనకు","la = for/to, hu = him."],
+["كُفُوًا","kufuwan","కుఫువన్","equal","సమానుడు","kufu = a match, an equal."],
+["أَحَدٌ","aḥad","అహద్","anyone","ఎవ్వరూ","Same word as 'One': here with lam it means 'no one'."]],
+en:"And there is none equal to Him.",te:"ఆయనకు సమానుడు ఎవ్వరూ లేరు."}
+]}
+};
+for(const k in DECKS){const d=DECKS[k];if(d.surah){const seen=new Set();d.words=[];for(const a of SURAH[d.surah].ayahs)for(const w of a.w)if(!seen.has(w[0]+w[3])){seen.add(w[0]+w[3]);d.words.push(w)}}}
+
+const KEY="ar-wbw-v1";
+let S={mode:"alpha",ab:"letters",li:0,deck:"known",lang:"both",box:{},cur:null,shown:false,q:null,score:[0,0],find:""};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+if(!S.v2){S.mode="alpha";S.v2=1}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({mode:S.mode,deck:S.deck,lang:S.lang,box:S.box,score:S.score,ab:S.ab,li:S.li,v2:1}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const id=(d,w)=>d+"|"+w[0]+"|"+w[3];
+const $=s=>document.querySelector(s);
+const view=$("#view");
+
+// audio: recorded clips (audio.json), with the device's own voice as a fallback
+let voice=null,CLIPS=null,player=null;
+const pickVoice=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+fetch("audio.json").then(r=>r.json()).then(j=>{CLIPS=j}).catch(()=>{});
+function speak(t){
+  const c=CLIPS&&CLIPS[t];
+  if(c){try{if(player)player.pause();player=new Audio(c);player.play().catch(()=>tts(t))}catch(e){tts(t)}return}
+  tts(t);
+}
+function tts(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:"ar-SA";if(voice)u.voice=voice;u.rate=.75;speechSynthesis.speak(u)}catch(e){}}
+const voiceNote=()=>'<div class="note">Sound is a computer voice, so treat it as a guide. If you hear nothing, check your volume and that your Mac is not muted.</div>';
+const meaning=w=>S.lang==="en"?esc(w[3]):S.lang==="te"?`<span class="te">${esc(w[4])}</span>`:`${esc(w[3])} · <span class="te">${esc(w[4])}</span>`;
+
+function deckWords(){return DECKS[S.deck].words}
+function nextCard(){
+  const ws=deckWords();const now=Date.now();
+  // lowest box first, then the one seen longest ago
+  let best=null,bs=1e18;
+  ws.forEach((w,i)=>{const r=S.box[id(S.deck,w)]||{b:0,t:0};const sc=r.b*1e13+r.t+Math.random()*1000;if(i!==S.cur&&sc<bs){bs=sc;best=i}});
+  S.cur=best??0;S.shown=false;
+}
+function mark(ok){
+  const w=deckWords()[S.cur];const k=id(S.deck,w);const r=S.box[k]||{b:0,t:0};
+  r.b=ok?Math.min(4,r.b+1):0;r.t=Date.now();S.box[k]=r;save();
+}
+function dots(){return '<div class="dots" aria-label="Progress, each square is a word">'+deckWords().map(w=>{const b=(S.box[id(S.deck,w)]||{}).b||0;return `<i class="b${b}"></i>`}).join("")+'</div>'}
+function learned(){return deckWords().filter(w=>((S.box[id(S.deck,w)]||{}).b||0)>=3).length}
+
+function renderLearn(){
+  if(S.cur==null||!deckWords()[S.cur])nextCard();
+  const w=deckWords()[S.cur];
+  view.innerHTML=`<div class="stage">
+  <div class="meta">${esc(DECKS[S.deck].name)} · ${learned()} of ${deckWords().length} words known well</div>
+  <p class="word ar" lang="ar">${esc(w[0])}</p>
+  <button class="btn ghost say" id="spk">🔊 Hear it</button>
+  ${S.shown?`<div class="ans">
+    <div class="tr">${esc(w[1])}</div>
+    <div class="tp te">ఉచ్చారణ: ${esc(w[2])}</div>
+    ${S.lang!=="te"?`<div class="mean"><b>English</b><span>${esc(w[3])}</span></div>`:""}
+    ${S.lang!=="en"?`<div class="mean"><b>తెలుగు</b><span class="te">${esc(w[4])}</span></div>`:""}
+    ${w[5]?`<div class="hook"><b>Remember it:</b> ${esc(w[5])}</div>`:""}
+  </div>
+  <div class="row"><button class="btn acc" id="again">Again (1)</button><button class="btn ok" id="got">I knew it (2)</button></div>`
+  :`<div class="row"><button class="btn" id="show">Show meaning (space)</button></div><div class="meta">Guess first, then check.</div>`}
+  ${dots()}
+  ${voiceNote()}
+  </div>`;
+  $("#spk").onclick=()=>speak(w[0]);
+  if(S.shown){$("#again").onclick=()=>{mark(false);nextCard();render()};$("#got").onclick=()=>{mark(true);nextCard();render()}}
+  else $("#show").onclick=()=>{S.shown=true;speak(w[0]);render()};
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newQ(){
+  nextCard();const ws=deckWords();const w=ws[S.cur];
+  let pool=ws.length>=4?ws:Object.values(DECKS).flatMap(d=>d.words);
+  const others=shuffle(pool.filter(x=>x[3]!==w[3])).filter((x,i,a)=>a.findIndex(y=>y[3]===x[3])===i).slice(0,3);
+  S.q={i:S.cur,opts:shuffle([w,...others].map(x=>[x[3],x[4]])),pick:null};
+}
+function renderQuiz(){
+  if(!S.q||!deckWords()[S.q.i])newQ();
+  const w=deckWords()[S.q.i];const q=S.q;
+  view.innerHTML=`<div class="stage">
+  <div class="meta">${esc(DECKS[S.deck].name)} · Score ${S.score[0]} / ${S.score[1]}</div>
+  <p class="word ar" lang="ar">${esc(w[0])}</p>
+  <button class="btn ghost say" id="spk">🔊 Hear it</button>
+  <div class="meta">What does it mean?</div>
+  <div class="opts">${q.opts.map((o,i)=>{let c="";if(q.pick!=null){if(o[0]===w[3])c="right";else if(i===q.pick)c="wrong"}
+    const t=S.lang==="en"?esc(o[0]):S.lang==="te"?`<span class="te">${esc(o[1])}</span>`:`${esc(o[0])}<br><span class="te">${esc(o[1])}</span>`;
+    return `<button class="opt ${c}" data-i="${i}" ${q.pick!=null?"disabled":""}>${t}</button>`}).join("")}</div>
+  ${q.pick!=null?`<div class="ans"><div class="tr">${esc(w[1])} · <span class="te">${esc(w[2])}</span></div>${w[5]?`<div class="hook"><b>Remember it:</b> ${esc(w[5])}</div>`:""}</div>
+  <button class="btn" id="nx">Next word (Enter)</button>`:""}
+  ${dots()}
+  </div>`;
+  $("#spk").onclick=()=>speak(w[0]);
+  view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{q.pick=+b.dataset.i;const ok=q.opts[q.pick][0]===w[3];S.cur=q.i;mark(ok);S.score[0]+=ok?1:0;S.score[1]++;save();speak(w[0]);render()});
+  const nx=$("#nx");if(nx)nx.onclick=()=>{newQ();render()};
+}
+
+function renderRead(){
+  const sk=DECKS[S.deck].surah||"fatiha";const s=SURAH[sk];
+  view.innerHTML=`<div class="chips" style="margin-bottom:8px">${Object.keys(SURAH).map(k=>`<button class="chip" data-s="${k}" aria-pressed="${k===sk}">${esc(SURAH[k].title)}</button>`).join("")}</div>
+  <div class="note">Tap any word to hear it. Read right to left.</div>
+  ${s.ayahs.map((a,n)=>`<div class="ayah">
+   <div class="words">${a.w.map(w=>`<button class="w" data-a="${esc(w[0])}" title="${esc(w[5]||"")}"><span class="ar" lang="ar">${esc(w[0])}</span><small>${esc(w[1])}</small>${S.lang!=="te"?`<em>${esc(w[3])}</em>`:""}${S.lang!=="en"?`<span class="te">${esc(w[4])}</span>`:""}</button>`).join("")}</div>
+   <div class="full"><div><span class="num">${n+1}</span>${S.lang!=="te"?esc(a.en):""}</div>${S.lang!=="en"?`<div class="te">${esc(a.te)}</div>`:""}</div>
+   <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="play" data-full="${n}" aria-label="Hear verse ${n+1}">▶</button></div>
+  </div>`).join("")}
+  <div class="row" style="margin-top:18px"><button class="btn" id="drill">Practise these words as flashcards</button></div>
+  ${voiceNote()}`;
+  view.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.deck=b.dataset.s;S.cur=null;S.q=null;save();render()});
+  view.querySelectorAll(".w").forEach(b=>b.onclick=()=>speak(b.dataset.a));
+  view.querySelectorAll("[data-full]").forEach(b=>b.onclick=()=>speak(s.ayahs[+b.dataset.full].w.map(w=>w[0]).join(" ")));
+  $("#drill").onclick=()=>{S.deck=sk;S.mode="learn";S.cur=null;save();render()};
+}
+
+function renderList(){
+  const f=S.find.trim().toLowerCase();
+  const ws=deckWords().filter(w=>!f||w.join(" ").toLowerCase().includes(f));
+  view.innerHTML=`<input type="search" id="find" placeholder="Search Arabic, English or Telugu" value="${esc(S.find)}" aria-label="Search words">
+  <div class="note">${ws.length} words in ${esc(DECKS[S.deck].name)}. Coloured square = how well you know it.</div>
+  <table class="stack"><thead><tr><th>Arabic</th><th>Say it</th><th>English</th><th>తెలుగు</th><th>Known</th><th></th></tr></thead><tbody>
+  ${ws.map(w=>{const b=(S.box[id(S.deck,w)]||{}).b||0;return `<tr><td class="ar" lang="ar">${esc(w[0])}</td><td>${esc(w[1])}<br><span class="te">${esc(w[2])}</span></td><td>${esc(w[3])}</td><td class="te">${esc(w[4])}</td><td><span class="dots"><i class="b${b}"></i></span></td><td><button class="play" data-a="${esc(w[0])}" aria-label="Hear it">🔊</button></td></tr>`}).join("")}
+  </tbody></table>`;
+  const inp=$("#find");inp.oninput=()=>{S.find=inp.value;const p=inp.selectionStart;renderList();const n=$("#find");n.focus();n.setSelectionRange(p,p)};
+  view.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>speak(b.dataset.a));
+}
+
+// ---------- Alphabet ----------
+// [letter, Arabic name, name, roman sound, English sound, Telugu sound, Telugu base for vowel practice, example, example roman, example English, example Telugu, joins next letter]
+const LET=[
+["ا","أَلِف","alif","a","a as in 'father' (makes the long aa)","ఆ","","أَنَا","anā","I","నేను",0],
+["ب","بَاء","bā","b","b as in 'boy'","బ","బ","بَيْت","bayt","house","ఇల్లు",1],
+["ت","تَاء","tā","t","soft t, as in 'tea' (tongue on the teeth)","త (ట కాదు)","త","تَارِيخ","tārīkh","date","తారీఖు",1],
+["ث","ثَاء","thā","th","th as in 'think'","నాలుక పళ్ళ మధ్య పెట్టి 'స' (think లోని th)","థ","ثَلَاثَة","thalātha","three","మూడు",1],
+["ج","جِيم","jīm","j","j as in 'jam'","జ","జ","جَنَّة","janna","paradise","స్వర్గం",1],
+["ح","حَاء","ḥā","ḥ","a strong, breathy h from deep in the throat, like fogging a mirror","గొంతు లోపల నుండి గట్టి 'హ'","హ","حَقّ","ḥaqq","truth, right","హక్కు",1],
+["خ","خَاء","khā","kh","kh, like clearing your throat (Scottish 'loch')","గరగర 'ఖ'","ఖ","خَبَر","khabar","news","కబురు",1],
+["د","دَال","dāl","d","soft d, as in 'the' said with d (tongue on the teeth)","ద (డ కాదు)","ద","دُنْيَا","dunyā","world","దునియా",0],
+["ذ","ذَال","dhāl","dh","th as in 'this'","నాలుక పళ్ళ మధ్య పెట్టి 'ద' (this లోని th)","ద","ذَهَب","dhahab","gold","బంగారం",0],
+["ر","رَاء","rā","r","rolled r","ర","ర","رَبّ","rabb","Lord","ప్రభువు",0],
+["ز","زَاي","zāy","z","z as in 'zoo'","జ (z శబ్దం, zoo లాగా)","జ","زَمْزَم","zamzam","Zamzam (the well)","జమ్‌జమ్",0],
+["س","سِين","sīn","s","s as in 'sun'","స","స","سَلَام","salām","peace","శాంతి",1],
+["ش","شِين","shīn","sh","sh as in 'shoe'","ష / శ","ష","شُكْرًا","shukran","thank you","ధన్యవాదాలు",1],
+["ص","صَاد","ṣād","ṣ","a heavy s: tongue low, mouth round and full","బరువైన 'స' (నోరు నిండుగా)","స","صَلَاة","ṣalāh","prayer","నమాజ్",1],
+["ض","ضَاد","ḍād","ḍ","a heavy d","బరువైన 'ద'","ద","ضَيْف","ḍayf","guest","అతిథి",1],
+["ط","طَاء","ṭā","ṭ","a heavy t","బరువైన 'త'","త","طَالِب","ṭālib","student","విద్యార్థి",1],
+["ظ","ظَاء","ẓā","ẓ","a heavy th of 'this' (many people say a heavy z)","బరువైన 'ద / జ'","జ","ظُهْر","ẓuhr","noon (Zuhr prayer)","మధ్యాహ్నం (జుహర్)",1],
+["ع","عَيْن","ʿayn","ʿ","no English sound: squeeze your throat and say 'a'","గొంతు బిగించి 'అ'","","عِلْم","ʿilm","knowledge","జ్ఞానం",1],
+["غ","غَيْن","ghayn","gh","a gargling sound, like the French r","గరగర 'గ' (gargle లాగా)","గ","غَيْر","ghayr","other, not","కాని",1],
+["ف","فَاء","fā","f","f as in 'fish'","ఫ (f శబ్దం, పెదవి పళ్ళకు తగిలి)","ఫ","فَقِير","faqīr","poor","ఫకీరు",1],
+["ق","قَاف","qāf","q","a deep k from the very back of the throat","గొంతు వెనుక నుండి లోతైన 'క'","క","قَلَم","qalam","pen","కలం",1],
+["ك","كَاف","kāf","k","k as in 'kite'","క","క","كِتَاب","kitāb","book","పుస్తకం",1],
+["ل","لَام","lām","l","l as in 'lamp'","ల","ల","لَيْل","layl","night","రాత్రి",1],
+["م","مِيم","mīm","m","m as in 'moon'","మ","మ","مَاء","māʾ","water","నీళ్ళు",1],
+["ن","نُون","nūn","n","n as in 'net'","న","న","نَار","nār","fire","అగ్ని",1],
+["ه","هَاء","hā","h","a light h, as in 'hat'","మామూలు 'హ'","హ","هُوَ","huwa","he","అతను",1],
+["و","وَاو","wāw","w","w as in 'water' (also the long oo)","వ / ఊ","వ","وَلَد","walad","boy","అబ్బాయి",0],
+["ي","يَاء","yā","y","y as in 'yes' (also the long ee)","య / ఈ","య","يَوْم","yawm","day","రోజు",1]
+];
+const FAM=[
+["ا","Alif is one straight line, like the number 1. It carries the long 'aa' sound."],
+["بتث","One boat, different dots. 1 dot below = b, 2 dots above = t, 3 dots above = th."],
+["جحخ","Same hook. Dot inside = j, no dot = ḥ, dot on top = kh."],
+["دذ","A small bent corner. No dot = d, one dot = dh. These never join the next letter."],
+["رز","A small slide going down. No dot = r, one dot = z. These never join the next letter."],
+["سش","Three little teeth. Put 3 dots on top and s becomes sh."],
+["صض","A loop with a tail. No dot = heavy ṣ, one dot = heavy ḍ."],
+["طظ","A loop with a standing stick. No dot = heavy ṭ, one dot = heavy ẓ."],
+["عغ","Like an open mouth. No dot = ʿayn, one dot = gh."],
+["فق","A round head. 1 dot = f, 2 dots = q."],
+["كل","Two tall letters. kāf has a small mark inside; lām looks like a J."],
+["من","mīm is a small round head with a tail. nūn is a deep bowl with one dot."],
+["هوي","hā changes shape a lot. wāw looks like a 9 (and is the long oo). yā has 2 dots below (and is the long ee)."]
+];
+const LI=ch=>LET.findIndex(l=>l[0]===ch);
+const famOf=ch=>FAM.find(f=>f[0].includes(ch));
+const TW="ـ";
+const forms=l=>l[11]?[l[0],l[0]+TW,TW+l[0]+TW,TW+l[0]]:[l[0],l[0],TW+l[0],TW+l[0]];
+const FN=["alone","start","middle","end"];
+const lsound=l=>l[0]==="ا"?"آ":l[0]+"َا";
+const lbox=ch=>(S.box["abc|"+ch]||{}).b||0;
+const SUB=[["letters","1. Letters"],["lquiz","2. Letter quiz"],["vowels","3. Vowel marks"],["vquiz","4. Vowel quiz"],["join","5. Joining letters"]];
+
+function alphaLetters(){
+  const l=LET[S.li|0];const f=forms(l);const fam=famOf(l[0]);
+  return `<div class="stage">
+  <div class="meta">Letter ${(S.li|0)+1} of 28</div>
+  <p class="big ar" lang="ar">${l[0]}</p>
+  <div class="tr" style="font-size:24px;font-weight:600">${esc(l[2])} <span class="ar" lang="ar" style="font-size:30px">${l[1]}</span></div>
+  <div class="row"><button class="btn ghost" id="hn">🔊 Name</button><button class="btn ghost" id="hs">🔊 Sound</button></div>
+  <div class="ans">
+   <div class="mean"><b>Sound in English</b><span>${esc(l[4])}</span></div>
+   <div class="mean"><b>తెలుగులో శబ్దం</b><span class="te">${esc(l[5])}</span></div>
+  </div>
+  <div class="meta">The same letter changes shape depending on where it sits in a word${l[11]?"":". This one never joins the letter after it"}:</div>
+  <div class="forms">${f.map((x,i)=>`<div><span class="ar" lang="ar">${x}</span><small>${FN[i]}</small></div>`).join("")}</div>
+  <div class="hook" style="max-width:560px"><b>Example:</b> <button class="play" id="hx" aria-label="Hear example">🔊</button> <span class="ar" lang="ar" style="font-size:30px">${l[7]}</span> ${esc(l[8])}, ${esc(l[9])} · <span class="te">${esc(l[10])}</span></div>
+  <div class="hook" style="max-width:560px"><b>Remember it:</b> ${esc(fam[1])}</div>
+  <div class="row"><button class="btn ghost" id="pv">← Previous</button><button class="btn" id="nv">Next letter →</button></div>
+  ${voiceNote()}
+  </div>
+  <h2 style="margin:28px 0 4px">All 28 letters, in families</h2>
+  <p class="lead">Letters that look alike are grouped together. Learn the shape once, then just count the dots. Arabic is read right to left.</p>
+  ${FAM.map(fm=>`<div class="fam"><div class="ls">${[...fm[0]].map(c=>`<button class="lb" data-li="${LI(c)}" aria-pressed="${LI(c)===(S.li|0)}">${c}<i class="b${lbox(c)}"></i></button>`).join("")}</div><p>${esc(fm[1])}</p></div>`).join("")}`;
+}
+function bindLetters(){
+  const l=LET[S.li|0];
+  $("#hn").onclick=()=>speak(l[1]);$("#hs").onclick=()=>speak(lsound(l));$("#hx").onclick=()=>speak(l[7]);
+  $("#pv").onclick=()=>{S.li=((S.li|0)+27)%28;render()};
+  $("#nv").onclick=()=>{S.li=((S.li|0)+1)%28;render()};
+  view.querySelectorAll(".lb").forEach(b=>b.onclick=()=>{S.li=+b.dataset.li;render();scrollTo({top:0,behavior:"smooth"})});
+}
+
+function newLQ(){
+  let best=0,bs=1e18;LET.forEach((l,i)=>{const r=S.box["abc|"+l[0]]||{b:0,t:0};const sc=r.b*1e13+r.t+Math.random()*1e3;if(sc<bs&&i!==(S.lq&&S.lq.i)){bs=sc;best=i}});
+  const l=LET[best];const sib=[...famOf(l[0])[0]].filter(c=>c!==l[0]).map(LI);
+  const rest=shuffle(LET.map((_,i)=>i).filter(i=>i!==best&&!sib.includes(i)));
+  const opts=shuffle([best,...sib,...rest].slice(0,4));
+  const fi=Math.random()<.5?0:Math.floor(Math.random()*4);
+  S.lq={i:best,opts,fi,pick:null};
+}
+function alphaLQuiz(){
+  if(!S.lq)newLQ();const q=S.lq;const l=LET[q.i];
+  const known=LET.filter(x=>lbox(x[0])>=3).length;
+  return `<div class="stage">
+  <div class="meta">${known} of 28 letters known well · Score ${S.score[0]} / ${S.score[1]}</div>
+  <p class="big ar" lang="ar">${forms(l)[q.fi]}</p>
+  <div class="meta">${q.fi?`This is the ${FN[q.fi]} form. `:""}Which letter is this?</div>
+  <div class="opts">${q.opts.map(i=>{const o=LET[i];let c="";if(q.pick!=null){if(i===q.i)c="right";else if(i===q.pick)c="wrong"}
+   return `<button class="opt ${c}" data-o="${i}" ${q.pick!=null?"disabled":""}>${esc(o[2])} · "${esc(o[3])}"<br><span class="te" style="font-weight:400;font-size:15px">${esc(o[5])}</span></button>`}).join("")}</div>
+  ${q.pick!=null?`<div class="hook" style="max-width:560px"><b>${esc(l[2])}:</b> ${esc(famOf(l[0])[1])}</div><button class="btn" id="nx">Next letter (Enter)</button>`:""}
+  <div class="dots">${LET.map(x=>`<i class="b${lbox(x[0])}"></i>`).join("")}</div>
+  </div>`;
+}
+function bindLQ(){
+  const q=S.lq;
+  view.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{q.pick=+b.dataset.o;const ok=q.pick===q.i;const k="abc|"+LET[q.i][0];const r=S.box[k]||{b:0,t:0};r.b=ok?Math.min(4,r.b+1):0;r.t=Date.now();S.box[k]=r;S.score[0]+=ok?1:0;S.score[1]++;save();speak(lsound(LET[q.i]));render()});
+  const nx=$("#nx");if(nx)nx.onclick=()=>{newLQ();render()};
+}
+
+const HAR=[
+["بَ","فَتْحَة","fatḥa","ba","బ","A small slash above = 'a'."],
+["بِ","كَسْرَة","kasra","bi","బి","A small slash below = 'i'."],
+["بُ","ضَمَّة","ḍamma","bu","బు","A tiny و on top = 'u'."],
+["بَا","","fatḥa + alif","bā (long)","బా","Alif after fatḥa stretches it: aa."],
+["بِي","","kasra + yā","bī (long)","బీ","yā after kasra stretches it: ee."],
+["بُو","","ḍamma + wāw","bū (long)","బూ","wāw after ḍamma stretches it: oo."],
+["بْ","سُكُون","sukūn","b (no vowel)","బ్ (పొల్లు)","A small circle = no vowel at all. Just like Telugu పొల్లు ( ్ )."],
+["بّ","شَدَّة","shadda","bb (doubled)","బ్బ (ఒత్తు)","A small w-shape = say the letter twice. Like Telugu ఒత్తు: رَبّ rabb = రబ్బ్."],
+["بً","تَنْوِين","tanwīn (an)","ban","బన్","Doubled mark at the end of a word adds an 'n'."],
+["بٍ","","tanwīn (in)","bin","బిన్",""],
+["بٌ","","tanwīn (un)","bun","బున్",""]
+];
+function alphaVowels(){
+  return `<p class="lead">Arabic letters are consonants. Small marks above or below add the vowel, exactly like Telugu గుణింతాలు: బ, బి, బు, బా, బీ, బూ. The Quran always shows these marks; newspapers and signs usually leave them out.</p>
+  <table class="stack"><thead><tr><th>Mark</th><th>Name</th><th>Sound</th><th>తెలుగు</th><th>How to spot it</th><th></th></tr></thead><tbody>
+  ${HAR.map(h=>`<tr><td class="ar" lang="ar" style="font-size:40px">${h[0]}</td><td>${esc(h[2])} ${h[1]?`<span class="ar" lang="ar" style="font-size:20px">${h[1]}</span>`:""}</td><td><b>${esc(h[3])}</b></td><td class="te">${esc(h[4])}</td><td>${esc(h[5])}</td><td><button class="play" data-a="${h[0]}" aria-label="Hear it">🔊</button></td></tr>`).join("")}
+  </tbody></table>
+  <h2 style="margin:28px 0 8px">Two extra signs you'll see</h2>
+  <ul class="rules">
+  <li><b>Hamza <span class="ar" lang="ar" style="font-size:24px">ء</span>:</b> a small catch in the voice, like the break in "uh-oh". It often sits on alif: <span class="ar" lang="ar" style="font-size:24px">أ إ</span>, as in <span class="ar" lang="ar" style="font-size:24px">أَنَا</span> anā.</li>
+  <li><b>Tā marbūṭa <span class="ar" lang="ar" style="font-size:24px">ة</span>:</b> a round t at the end of a word. When you stop on it, say 'a' (or 'h'): <span class="ar" lang="ar" style="font-size:24px">صَلَاة</span> ṣalāh.</li>
+  </ul>
+  <h2 style="margin:28px 0 8px">Try reading these</h2>
+  <div class="jgrid">${[["بَابٌ","bābun","door"],["قَلَمٌ","qalamun","a pen"],["رَبِّي","rabbī","my Lord"],["نُورٌ","nūrun","light"]].map(x=>`<div class="jcard"><span class="ar" lang="ar" style="font-size:44px">${x[0]}</span><button class="btn ghost rv" data-t="${esc(x[1])} = ${esc(x[2])}" data-a="${x[0]}">Check</button></div>`).join("")}</div>`;
+}
+const VOW=[["a","\u064E","",""],["i","\u0650","","ి"],["u","\u064F","","ు"],["ā","\u064E","ا","ా"],["ī","\u0650","ي","ీ"],["ū","\u064F","و","ూ"]];
+function newVQ(){
+  const ls=LET.filter(l=>l[6]);const l=ls[Math.floor(Math.random()*ls.length)];
+  const v=Math.floor(Math.random()*6);const opts=shuffle([v,...shuffle([0,1,2,3,4,5].filter(x=>x!==v)).slice(0,3)]);
+  S.vq={c:l[0],v,opts,pick:null};
+}
+function alphaVQuiz(){
+  if(!S.vq)newVQ();const q=S.vq;const l=LET[LI(q.c)];
+  const syl=v=>l[0]+VOW[v][1]+VOW[v][2];
+  return `<div class="stage">
+  <div class="meta">Score ${S.score[0]} / ${S.score[1]} · Look at the mark, then the letter after it</div>
+  <p class="big ar" lang="ar">${syl(q.v)}</p>
+  <div class="meta">How do you read it?</div>
+  <div class="opts">${q.opts.map(v=>{let c="";if(q.pick!=null){if(v===q.v)c="right";else if(v===q.pick)c="wrong"}
+   return `<button class="opt ${c}" data-v="${v}" ${q.pick!=null?"disabled":""}>${esc(l[3]+VOW[v][0])} · <span class="te">${esc(l[6]+VOW[v][3])}</span></button>`}).join("")}</div>
+  ${q.pick!=null?`<div class="hook" style="max-width:560px">${esc(l[2])} with ${["fatḥa (a)","kasra (i)","ḍamma (u)","fatḥa + alif (long aa)","kasra + yā (long ee)","ḍamma + wāw (long oo)"][q.v]}</div><button class="btn" id="nx">Next (Enter)</button>`:""}
+  ${voiceNote()}
+  </div>`;
+}
+function bindVQ(){
+  const q=S.vq;const l=LET[LI(q.c)];
+  view.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{q.pick=+b.dataset.v;const ok=q.pick===q.v;S.score[0]+=ok?1:0;S.score[1]++;save();speak(l[0]+VOW[q.v][1]+VOW[q.v][2]);render()});
+  const nx=$("#nx");if(nx)nx.onclick=()=>{newVQ();render()};
+}
+
+const JOIN=[["ق ل م","قَلَم","qalam","pen","కలం","All three join: start ق, middle ل, end م."],
+["ب ي ت","بَيْت","bayt","house","ఇల్లు","ب and ي shrink to small teeth with dots."],
+["ك ت ا ب","كِتَاب","kitāb","book","పుస్తకం","ا never joins forward, so ب starts fresh after it."],
+["ب ا ب","بَاب","bāb","door","తలుపు","Same idea: a gap after ا."],
+["و ل د","وَلَد","walad","boy","అబ్బాయి","و never joins forward; ل and د join."],
+["ن ا ر","نَار","nār","fire","అగ్ని","ن joins ا; ا stops; ر stands alone."],
+["ش م س","شَمْس","shams","sun","సూర్యుడు","The teeth of ش, then م, then a long tail for س at the end."],
+["ح ق","حَقّ","ḥaqq","truth, right","హక్కు","The shadda on ق doubles it: ḥaqq."]];
+function alphaJoin(){
+  return `<p class="lead">In a word, letters hold hands and get shorter. Most letters join on both sides, so they have a start, middle and end shape (you saw these on each letter page).</p>
+  <ul class="rules">
+  <li>Read and write <b>right to left</b>.</li>
+  <li>Six letters <b>never join the letter after them</b>: <span class="ar" lang="ar" style="font-size:26px">ا د ذ ر ز و</span>. After them the next letter starts fresh, which leaves a small gap inside the word.</li>
+  <li>Dots stay with their letter, so count dots to tell ب ت ث ن ي apart in the middle of a word.</li>
+  </ul>
+  <h2 style="margin:24px 0 4px">Join them yourself</h2>
+  <p class="note">Read the separate letters, guess the word, then tap to join.</p>
+  <div class="jgrid">${JOIN.map((j,i)=>`<div class="jcard"><div class="split" lang="ar">${j[0]}</div>
+   ${(S.jr||[]).includes(i)?`<span class="ar" lang="ar" style="font-size:52px;line-height:1.4">${j[1]}</span><div><b>${esc(j[2])}</b>, ${esc(j[3])} · <span class="te">${esc(j[4])}</span></div><div class="note">${esc(j[5])}</div><button class="play" data-a="${j[1]}" aria-label="Hear it">🔊</button>`
+   :`<button class="btn" data-j="${i}">Join</button>`}</div>`).join("")}</div>
+  <div class="stage" style="margin-top:28px"><h2 style="margin:0">You can read Arabic letters now</h2><p style="margin:0">Next, learn your first words. Start with the Arabic words you already know from Telugu.</p><button class="btn acc" id="go">Start first words →</button></div>`;
+}
+
+function renderAlpha(){
+  S.ab=S.ab||"letters";
+  const body={letters:alphaLetters,lquiz:alphaLQuiz,vowels:alphaVowels,vquiz:alphaVQuiz,join:alphaJoin}[S.ab]();
+  view.innerHTML=`<div class="sub">${SUB.map(s=>`<button class="chip" data-ab="${s[0]}" aria-pressed="${s[0]===S.ab}">${s[1]}</button>`).join("")}</div>${body}`;
+  view.querySelectorAll("[data-ab]").forEach(b=>b.onclick=()=>{S.ab=b.dataset.ab;save();render()});
+  if(S.ab==="letters")bindLetters();
+  if(S.ab==="lquiz")bindLQ();
+  if(S.ab==="vquiz")bindVQ();
+  view.querySelectorAll(".play[data-a],.rv").forEach(b=>b.onclick=()=>{speak(b.dataset.a);if(b.dataset.t){b.textContent=b.dataset.t}});
+  view.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{S.jr=[...(S.jr||[]),+b.dataset.j];speak(JOIN[+b.dataset.j][1]);render()});
+  const go=$("#go");if(go)go.onclick=()=>{S.mode="learn";S.deck="known";S.cur=null;save();render();scrollTo({top:0})};
+}
+
+function render(){
+  document.querySelectorAll("#modes button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===S.mode));
+  $(".bar").style.display=S.mode==="alpha"?"none":"";
+  $("#decks").innerHTML=Object.keys(DECKS).map(k=>`<button class="chip" data-d="${k}" aria-pressed="${k===S.deck}">${esc(DECKS[k].name)}</button>`).join("");
+  $("#decks").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.deck=b.dataset.d;S.cur=null;S.q=null;save();render()});
+  document.querySelectorAll("#langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===S.lang));
+  ({alpha:renderAlpha,learn:renderLearn,quiz:renderQuiz,read:renderRead,list:renderList})[S.mode]();
+}
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.q=null;save();render()});
+document.querySelectorAll("#langs button").forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;save();render()});
+addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
+  if(S.mode==="learn"){if(!S.shown&&e.key===" "){e.preventDefault();$("#show")?.click()}else if(S.shown&&e.key==="1")$("#again")?.click();else if(S.shown&&e.key==="2")$("#got")?.click()}
+  if((S.mode==="quiz"||S.mode==="alpha")&&e.key==="Enter")$("#nx")?.click();
+  if(S.mode==="alpha"&&S.ab==="letters"){if(e.key==="ArrowLeft")$("#nv")?.click();if(e.key==="ArrowRight")$("#pv")?.click()}
+});
+addEventListener("claude:export",e=>e.detail.setRows("#view",Object.values(DECKS).flatMap(d=>d.words.map(w=>({Set:d.name,Arabic:w[0],Transliteration:w[1],"Telugu pronunciation":w[2],English:w[3],Telugu:w[4],"Memory tip":w[5]||""})))));
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({mode:S.mode,deck:S.deck,lang:S.lang,cur:S.cur,shown:S.shown,find:S.find,ab:S.ab,li:S.li}));
+const start=d=>{if(d&&d.mode)Object.assign(S,d);render()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
